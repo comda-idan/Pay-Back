@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#c8102e">
+
+<!-- ===== PWA ===== -->
+<link rel="manifest" href="manifest.json">
+
+<!-- iOS PWA support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="החזר הוצאות">
+<link rel="apple-touch-icon" href="icons/icon-180-apple.png">
+
+<!-- Favicons -->
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+
+<!-- Android/Chrome -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="החזר הוצאות">
+<title>טופס החזר הוצאות – Comda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --bg-card: #ffffff;
+    --ink: #1a1a1a;
+    --ink-soft: #4b4b4b;
+    --muted: #8a857a;
+    --line: #d9d4c7;
+    --accent: #c8102e;
+    --accent-dark: #9b0c24;
+    --accent-soft: #fdecef;
+    --gold: #b08a3e;
+    --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.04);
+    --shadow-md: 0 8px 24px -8px rgba(20, 20, 20, 0.12);
+    --shadow-lg: 0 20px 40px -12px rgba(20, 20, 20, 0.18);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Heebo', -apple-system, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 0% 0%, rgba(200, 16, 46, 0.04) 0%, transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(176, 138, 62, 0.05) 0%, transparent 40%);
+    background-attachment: fixed;
+    padding: 0 0 100px;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 18px 0;
+  }
+
+  /* ===== Header ===== */
+  header {
+    padding: 18px 0 28px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+  }
+  .logo img {
+    height: 30px;
+    width: auto;
+    display: block;
+  }
+
+  .stamp {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  h1 {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  h1 .em { color: var(--accent); }
+
+  .subtitle {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+
+  /* ===== Card ===== */
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .card-head {
+    padding: 16px 18px;
+    background: linear-gradient(180deg, #fafaf6 0%, #ffffff 100%);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-head .num {
+    width: 26px; height: 26px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Frank Ruhl Libre', serif;
+  }
+  .card-head h2 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .card-body { padding: 18px; }
+
+  /* ===== Inputs ===== */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fdfcf8;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    transition: all 0.2s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  textarea { resize: vertical; min-height: 60px; font-size: 15px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ===== Receipts list ===== */
+  .empty {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--muted);
+    font-size: 14px;
+    border: 2px dashed var(--line);
+    border-radius: 12px;
+    background: #fdfcf8;
+  }
+  .empty .icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+    opacity: 0.4;
+  }
+
+  .receipt {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    background: #fdfcf8;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    position: relative;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .receipt-img {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    background: #fff;
+    flex-shrink: 0;
+  }
+
+  .receipt-info { flex: 1; min-width: 0; }
+  .receipt-desc {
+    font-weight: 500;
+    font-size: 15px;
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .receipt-meta {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .receipt-amount {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .receipt-amount .currency {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Heebo', sans-serif;
+    font-weight: 400;
+    margin-inline-end: 2px;
+  }
+
+  .delete-btn {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: all 0.2s;
+    font-size: 16px;
+  }
+  .delete-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+  /* ===== Add button ===== */
+  .add-btn {
+    width: 100%;
+    padding: 16px;
+    border: 2px dashed var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    margin-top: 12px;
+  }
+  .add-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .add-btn .plus {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  /* ===== Total bar ===== */
+  .total-bar {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .total-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(200, 16, 46, 0.3));
+  }
+  .total-label {
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #c0bcb1;
+  }
+  .total-amount {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 30px;
+    font-weight: 700;
+    z-index: 1;
+  }
+  .total-amount .small {
+    font-size: 14px;
+    color: #c0bcb1;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 400;
+  }
+
+  /* ===== Export button ===== */
+  .export-btn {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: var(--shadow-lg);
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .export-btn:hover {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 24px 50px -14px rgba(200, 16, 46, 0.4);
+  }
+  .export-btn:active { transform: translateY(0); }
+  .export-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ===== Modal ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 20, 20, 0.5);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 0;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--bg-card);
+    width: 100%;
+    max-width: 540px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 32px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  @media (min-width: 600px) {
+    .modal-backdrop { align-items: center; padding: 20px; }
+    .modal { border-radius: 20px; }
+  }
+
+  .modal h3 {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+
+  .file-drop {
+    border: 2px dashed var(--line);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    background: #fdfcf8;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .file-drop:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .file-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .file-drop .icon { font-size: 30px; margin-bottom: 6px; }
+  .file-drop .text { font-size: 14px; color: var(--ink-soft); }
+  .file-drop .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .file-drop.has-file { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+
+  .preview-thumb {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 8px;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-secondary:hover { background: #f5f3ee; }
+
+  /* ===== Footer note ===== */
+  .footer-note {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 22px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.3s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--accent); }
+
+  /* ===== Loading spinner ===== */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="brand-row">
+      <div class="logo"><img src="" id="brandLogo" alt="Comda" /></div>
+      <div class="stamp">קופה קטנה</div>
+    </div>
+    <h1>טופס החזר <span class="em">הוצאות</span></h1>
+    <div class="subtitle">העלאת קבלות וייצוא דו"ח חודשי לחתימה</div>
+  </header>
+
+  <!-- Step 1: Employee details -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num">1</div>
+      <h2>פרטי הגשה</h2>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label for="empName">שם העובד</label>
+        <input type="text" id="empName" placeholder="לדוגמה: עידן גבריאל" autocomplete="name">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="reportDate">תאריך הגשה</label>
+          <input type="date" id="reportDate">
+        </div>
+        <div class="field">
+          <label for="reportMonth">חודש הדיווח</label>
+          <input type="month" id="reportMonth" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fdfcf8;font-family:inherit;font-size:16px;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Receipts -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num">2</div>
+      <h2>קבלות החודש</h2>
+    </div>
+    <div class="card-body">
+      <div id="receiptsList"></div>
+      <button class="add-btn" id="addReceiptBtn">
+        <span class="plus">+</span>
+        הוסף קבלה
+      </button>
+    </div>
+  </div>
+
+  <!-- Total + Export -->
+  <div class="total-bar">
+    <div class="total-label">סה"כ לתשלום</div>
+    <div class="total-amount">
+      <span id="totalAmount">0.00</span>
+      <span class="small">₪</span>
+    </div>
+  </div>
+
+  <button class="export-btn" id="exportBtn">
+    <span id="exportIcon">⬇</span>
+    <span id="exportText">ייצא דו"ח ל-PDF</span>
+  </button>
+
+  <div class="footer-note">© Comda · Atidim Tech Park, Tel-Aviv</div>
+</div>
+
+<!-- Modal: Add receipt -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h3 id="modalTitle">קבלה חדשה</h3>
+
+    <div class="field">
+      <label>צילום קבלה</label>
+      <div class="file-drop" id="fileDropZone">
+        <input type="file" id="receiptFile" accept="image/*">
+        <div id="filePlaceholder">
+          <div class="icon">📷</div>
+          <div class="text">לחצו לצילום או להעלאה</div>
+          <div class="hint">JPG, PNG · עד 10MB</div>
+        </div>
+        <img id="filePreview" class="preview-thumb" style="display:none;" alt="תצוגה מקדימה">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="receiptDate">תאריך</label>
+        <input type="date" id="receiptDate">
+      </div>
+      <div class="field">
+        <label for="receiptAmount">סכום (₪)</label>
+        <input type="number" id="receiptAmount" step="0.01" min="0" placeholder="0.00" inputmode="decimal">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="receiptDesc">פירוט ההוצאה</label>
+      <textarea id="receiptDesc" placeholder="לדוגמה: חומרים עבור לוח הדגמות"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="receiptNote">הערות (לא חובה)</label>
+      <input type="text" id="receiptNote" placeholder="הערה נוספת">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelBtn">ביטול</button>
+      <button class="btn btn-primary" id="saveReceiptBtn">שמור קבלה</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ===== Logo (Comda official) =====
+const COMDA_LOGO_DATA_URL = 'data:image/png;base64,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';
+
+// ===== State (persisted to localStorage) =====
+const STORAGE_KEY = 'comda_expense_state_v1';
+let receipts = [];
+let employeeName = '';
+let reportDate = '';
+let reportMonth = '';
+let currentFileData = null;
+
+const $ = (id) => document.getElementById(id);
+
+// ===== Persistence (best-effort, falls back silently) =====
+function saveState() {
+  try {
+    const data = { receipts, employeeName, reportDate, reportMonth };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) { /* ignore */ }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    receipts = data.receipts || [];
+    employeeName = data.employeeName || '';
+    reportDate = data.reportDate || '';
+    reportMonth = data.reportMonth || '';
+    $('empName').value = employeeName;
+    $('reportDate').value = reportDate;
+    $('reportMonth').value = reportMonth;
+  } catch (e) { /* ignore */ }
+}
+
+// ===== Init =====
+function init() {
+  // Default to today
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+  const monthStr = todayStr.slice(0, 7);
+  $('reportDate').value = todayStr;
+  $('reportMonth').value = monthStr;
+  reportDate = todayStr;
+  reportMonth = monthStr;
+
+  // Set brand logo
+  document.getElementById('brandLogo').src = COMDA_LOGO_DATA_URL;
+
+  loadState();
+  render();
+
+  // Bindings
+  $('empName').addEventListener('input', (e) => { employeeName = e.target.value; saveState(); });
+  $('reportDate').addEventListener('change', (e) => { reportDate = e.target.value; saveState(); });
+  $('reportMonth').addEventListener('change', (e) => { reportMonth = e.target.value; saveState(); });
+
+  $('addReceiptBtn').addEventListener('click', openModal);
+  $('cancelBtn').addEventListener('click', closeModal);
+  $('saveReceiptBtn').addEventListener('click', saveReceipt);
+  $('receiptFile').addEventListener('change', handleFileSelect);
+  $('exportBtn').addEventListener('click', exportPDF);
+
+  $('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'modalBackdrop') closeModal();
+  });
+}
+
+// ===== Toast =====
+let toastTimer;
+function toast(msg, isError = false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', isError);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ===== Modal =====
+function openModal() {
+  currentFileData = null;
+  $('receiptFile').value = '';
+  $('filePreview').style.display = 'none';
+  $('filePlaceholder').style.display = 'block';
+  $('fileDropZone').classList.remove('has-file');
+  $('receiptDate').value = $('reportDate').value || new Date().toISOString().split('T')[0];
+  $('receiptAmount').value = '';
+  $('receiptDesc').value = '';
+  $('receiptNote').value = '';
+  $('modalBackdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  $('modalBackdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ===== File handling =====
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) {
+    toast('הקובץ גדול מדי (מקס׳ 10MB)', true);
+    return;
+  }
+
+  // Compress / convert image to manageable size
+  compressImage(file, 1600, 0.82)
+    .then((dataUrl) => {
+      currentFileData = dataUrl;
+      const img = $('filePreview');
+      img.src = dataUrl;
+      img.style.display = 'block';
+      $('filePlaceholder').style.display = 'none';
+      $('fileDropZone').classList.add('has-file');
+    })
+    .catch(() => toast('שגיאה בקריאת הקובץ', true));
+}
+
+function compressImage(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ===== Save / delete receipts =====
+function saveReceipt() {
+  const amount = parseFloat($('receiptAmount').value);
+  const desc = $('receiptDesc').value.trim();
+  const date = $('receiptDate').value;
+  const note = $('receiptNote').value.trim();
+
+  if (!currentFileData) { toast('יש לצרף צילום קבלה', true); return; }
+  if (!date) { toast('יש להזין תאריך', true); return; }
+  if (!amount || amount <= 0) { toast('יש להזין סכום תקין', true); return; }
+  if (!desc) { toast('יש להזין פירוט הוצאה', true); return; }
+
+  receipts.push({
+    id: Date.now() + Math.random(),
+    date, amount, desc, note,
+    image: currentFileData
+  });
+  saveState();
+  render();
+  closeModal();
+  toast('הקבלה נוספה');
+}
+
+function deleteReceipt(id) {
+  if (!confirm('למחוק את הקבלה?')) return;
+  receipts = receipts.filter(r => r.id !== id);
+  saveState();
+  render();
+  toast('הקבלה נמחקה');
+}
+
+// ===== Render =====
+function formatDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return `${d}.${m}.${y.slice(2)}`;
+}
+function formatAmount(n) {
+  return n.toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function render() {
+  const list = $('receiptsList');
+  if (receipts.length === 0) {
+    list.innerHTML = `
+      <div class="empty">
+        <div class="icon">🧾</div>
+        <div>עדיין לא הוספת קבלות</div>
+        <div style="font-size:12px;margin-top:4px;opacity:0.7;">לחצו על "הוסף קבלה" כדי להתחיל</div>
+      </div>`;
+  } else {
+    // Sort by date ascending
+    const sorted = [...receipts].sort((a, b) => a.date.localeCompare(b.date));
+    list.innerHTML = sorted.map(r => `
+      <div class="receipt" data-id="${r.id}">
+        <img src="${r.image}" class="receipt-img" alt="קבלה">
+        <div class="receipt-info">
+          <div class="receipt-desc">${escapeHtml(r.desc)}</div>
+          <div class="receipt-meta">
+            <span>${formatDate(r.date)}</span>
+            <span class="receipt-amount"><span class="currency">₪</span>${formatAmount(r.amount)}</span>
+          </div>
+        </div>
+        <button class="delete-btn" data-del="${r.id}" aria-label="מחק">✕</button>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => deleteReceipt(parseFloat(btn.dataset.del)));
+    });
+  }
+
+  const total = receipts.reduce((s, r) => s + r.amount, 0);
+  $('totalAmount').textContent = formatAmount(total);
+
+  $('exportBtn').disabled = receipts.length === 0;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+// ===== PDF Export =====
+// Strategy: render the form + receipts using canvas-drawn pages (handles RTL Hebrew
+// reliably as raster). Each page is a JPEG image, then assembled into a PDF.
+
+async function exportPDF() {
+  if (receipts.length === 0) return;
+  if (!employeeName.trim()) {
+    if (!confirm('לא הזנת שם עובד. להמשיך בכל זאת?')) return;
+  }
+
+  const btn = $('exportBtn');
+  btn.disabled = true;
+  $('exportIcon').innerHTML = '<span class="spinner"></span>';
+  $('exportText').textContent = 'מכין דו"ח...';
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageW = 210, pageH = 297;
+
+    // --- Page 1: Form ---
+    const formCanvas = await renderFormPage();
+    const formImg = formCanvas.toDataURL('image/jpeg', 0.92);
+    pdf.addImage(formImg, 'JPEG', 0, 0, pageW, pageH);
+
+    // --- Subsequent pages: receipt images, 2 per page ---
+    const sorted = [...receipts].sort((a, b) => a.date.localeCompare(b.date));
+    const perPage = 2;
+    for (let i = 0; i < sorted.length; i += perPage) {
+      pdf.addPage();
+      const pageReceipts = sorted.slice(i, i + perPage);
+      const receiptsCanvas = await renderReceiptsPage(pageReceipts, i + 1, sorted.length);
+      const img = receiptsCanvas.toDataURL('image/jpeg', 0.88);
+      pdf.addImage(img, 'JPEG', 0, 0, pageW, pageH);
+    }
+
+    const filename = buildFilename();
+    pdf.save(filename);
+    toast('הדו"ח נוצר בהצלחה');
+  } catch (err) {
+    console.error(err);
+    toast('שגיאה בייצור ה-PDF', true);
+  } finally {
+    btn.disabled = false;
+    $('exportIcon').textContent = '⬇';
+    $('exportText').textContent = 'ייצא דו"ח ל-PDF';
+  }
+}
+
+function buildFilename() {
+  const monthLabel = reportMonth || new Date().toISOString().slice(0, 7);
+  const safeName = (employeeName || 'עובד').replace(/[\\/:*?"<>|]/g, '');
+  return `טופס_החזר_הוצאות_${safeName}_${monthLabel}.pdf`;
+}
+
+function getMonthHebrew(monthStr) {
+  if (!monthStr) return '';
+  const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  const [y, m] = monthStr.split('-');
+  return `${months[parseInt(m) - 1]} ${y}`;
+}
+
+// ===== Canvas rendering — Form page (template) =====
+async function renderFormPage() {
+  // A4 at 200 DPI roughly → keep scale manageable for file size
+  const scale = 3.0; // mm * scale ~ px
+  const W = Math.round(210 * scale);
+  const H = Math.round(297 * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // White background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // RTL: we'll align text from right side using textAlign
+  ctx.textBaseline = 'top';
+
+  const marginX = 22 * scale;
+  const marginTop = 18 * scale;
+
+  // === Header ===
+  // Comda official logo (top-center, like the original template)
+  try {
+    const logoImg = await loadImage(COMDA_LOGO_DATA_URL);
+    const logoTargetH = 18 * scale;
+    const logoTargetW = logoImg.width * (logoTargetH / logoImg.height);
+    const logoX = (W - logoTargetW) / 2;
+    ctx.drawImage(logoImg, logoX, marginTop, logoTargetW, logoTargetH);
+  } catch (e) {
+    // Fallback to text if image fails
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = `900 ${14 * scale}px 'Frank Ruhl Libre', serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('COMDA', W / 2, marginTop);
+  }
+
+  // Address blocks placed at the very BOTTOM of the page like the template original,
+  // so don't draw them here. We'll draw them in the footer section below.
+  // (Kept here as a marker for clarity.)
+
+  // === Title ===
+  const titleY = marginTop + 30 * scale;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#c8102e';
+  ctx.font = `italic 700 ${9 * scale}px 'Frank Ruhl Libre', serif`;
+  ctx.fillText('טופס קופה קטנה', W / 2, titleY);
+
+  // Subtitle: month
+  if (reportMonth) {
+    ctx.fillStyle = '#4b4b4b';
+    ctx.font = `500 ${4 * scale}px 'Heebo', sans-serif`;
+    ctx.fillText(getMonthHebrew(reportMonth), W / 2, titleY + 11 * scale);
+  }
+
+  // === Employee & date fields ===
+  const fieldsY = titleY + 24 * scale;
+  ctx.fillStyle = '#1a1a1a';
+  ctx.font = `400 ${3.6 * scale}px 'Heebo', sans-serif`;
+
+  // Right side: "שם העובד"
+  ctx.textAlign = 'right';
+  ctx.fillText('שם העובד', W - marginX, fieldsY);
+  // Value with underline
+  const nameValueX = W - marginX - 18 * scale;
+  ctx.font = `500 ${3.6 * scale}px 'Heebo', sans-serif`;
+  ctx.fillText(employeeName || '', nameValueX, fieldsY);
+  // underline
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 0.3 * scale;
+  ctx.beginPath();
+  ctx.moveTo(nameValueX - 35 * scale, fieldsY + 5 * scale);
+  ctx.lineTo(nameValueX + 2 * scale, fieldsY + 5 * scale);
+  ctx.stroke();
+
+  // Left-center: "תאריך"
+  const dateLabelX = W / 2 - 5 * scale;
+  ctx.font = `400 ${3.6 * scale}px 'Heebo', sans-serif`;
+  ctx.fillText('תאריך', dateLabelX, fieldsY);
+  ctx.font = `500 ${3.6 * scale}px 'Heebo', sans-serif`;
+  ctx.fillText(formatDate(reportDate), dateLabelX - 18 * scale, fieldsY);
+  ctx.beginPath();
+  ctx.moveTo(dateLabelX - 35 * scale, fieldsY + 5 * scale);
+  ctx.lineTo(dateLabelX - 8 * scale, fieldsY + 5 * scale);
+  ctx.stroke();
+
+  // === Table ===
+  const tableY = fieldsY + 14 * scale;
+  const tableX = marginX;
+  const tableW = W - marginX * 2;
+
+  // Columns (right-to-left for RTL): תאריך | סכום בש"ח | פרוט ההוצאה | הערות
+  const colWidths = [
+    tableW * 0.18, // תאריך (right)
+    tableW * 0.20, // סכום
+    tableW * 0.32, // פירוט
+    tableW * 0.30  // הערות (left)
+  ];
+  const colXRights = []; // right edge x of each column (since rtl)
+  let xCursor = W - marginX;
+  for (let i = 0; i < colWidths.length; i++) {
+    colXRights.push(xCursor);
+    xCursor -= colWidths[i];
+  }
+  const tableLeft = xCursor;
+
+  // Header row
+  const headerH = 9 * scale;
+  ctx.fillStyle = '#fafaf6';
+  ctx.fillRect(tableLeft, tableY, tableW, headerH);
+
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 0.25 * scale;
+  ctx.strokeRect(tableLeft, tableY, tableW, headerH);
+
+  ctx.fillStyle = '#1a1a1a';
+  ctx.font = `600 ${3.4 * scale}px 'Heebo', sans-serif`;
+  ctx.textAlign = 'center';
+  const headers = ['תאריך', 'סכום בש"ח', 'פרוט ההוצאה', 'הערות'];
+  for (let i = 0; i < headers.length; i++) {
+    const colCenter = colXRights[i] - colWidths[i] / 2;
+    ctx.fillText(headers[i], colCenter, tableY + 2.5 * scale);
+  }
+
+  // Column dividers
+  let dividerX = colXRights[0];
+  for (let i = 0; i < colWidths.length - 1; i++) {
+    dividerX -= colWidths[i];
+    ctx.beginPath();
+    ctx.moveTo(dividerX, tableY);
+    ctx.lineTo(dividerX, tableY + headerH);
+    ctx.stroke();
+  }
+
+  // Data rows
+  const sorted = [...receipts].sort((a, b) => a.date.localeCompare(b.date));
+  const rowH = 8 * scale;
+  let rowY = tableY + headerH;
+
+  ctx.font = `400 ${3.2 * scale}px 'Heebo', sans-serif`;
+  for (const r of sorted) {
+    ctx.strokeRect(tableLeft, rowY, tableW, rowH);
+    // dividers
+    let dx = colXRights[0];
+    for (let i = 0; i < colWidths.length - 1; i++) {
+      dx -= colWidths[i];
+      ctx.beginPath();
+      ctx.moveTo(dx, rowY);
+      ctx.lineTo(dx, rowY + rowH);
+      ctx.stroke();
+    }
+
+    const values = [
+      formatDate(r.date),
+      formatAmount(r.amount),
+      r.desc,
+      r.note || ''
+    ];
+    for (let i = 0; i < values.length; i++) {
+      const colCenter = colXRights[i] - colWidths[i] / 2;
+      const text = values[i];
+      // Truncate if too long
+      const maxW = colWidths[i] - 4 * scale;
+      ctx.fillText(truncateText(ctx, text, maxW), colCenter, rowY + 2 * scale);
+    }
+    rowY += rowH;
+  }
+
+  // A couple of empty rows for handwritten additions (matching original template)
+  for (let i = 0; i < Math.max(0, 2 - sorted.length); i++) {
+    ctx.strokeRect(tableLeft, rowY, tableW, rowH);
+    let dx = colXRights[0];
+    for (let j = 0; j < colWidths.length - 1; j++) {
+      dx -= colWidths[j];
+      ctx.beginPath();
+      ctx.moveTo(dx, rowY);
+      ctx.lineTo(dx, rowY + rowH);
+      ctx.stroke();
+    }
+    rowY += rowH;
+  }
+
+  // Total row — spans last two columns merged like the original
+  const totalRowH = 9 * scale;
+  ctx.fillStyle = '#fafaf6';
+  // Right two cells filled
+  const totalCellsLeft = colXRights[0] - colWidths[0] - colWidths[1];
+  ctx.fillRect(totalCellsLeft, rowY, colWidths[0] + colWidths[1], totalRowH);
+
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.strokeRect(totalCellsLeft, rowY, colWidths[0] + colWidths[1], totalRowH);
+  // divider between the two
+  ctx.beginPath();
+  ctx.moveTo(colXRights[0] - colWidths[0], rowY);
+  ctx.lineTo(colXRights[0] - colWidths[0], rowY + totalRowH);
+  ctx.stroke();
+
+  ctx.fillStyle = '#1a1a1a';
+  ctx.font = `700 ${3.8 * scale}px 'Heebo', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('סה"כ', colXRights[0] - colWidths[0] / 2, rowY + 2.6 * scale);
+  ctx.fillText(formatAmount(receipts.reduce((s, r) => s + r.amount, 0)),
+    colXRights[1] - colWidths[1] / 2, rowY + 2.6 * scale);
+
+  rowY += totalRowH;
+
+  // === Signatures ===
+  const sigY = H - 60 * scale;
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 0.3 * scale;
+  const sigW = 35 * scale;
+  const sigGap = (W - marginX * 2 - sigW * 3) / 2;
+  const sigPositions = [
+    W - marginX - sigW,                       // חתימת העובד (right)
+    W - marginX - sigW - sigGap - sigW,       // חתימת המנהל
+    marginX                                    // חתימת המנכ"ל (left)
+  ];
+  const sigLabels = ['חתימת העובד', 'חתימת המנהל הישיר', 'חתימת המנכ"ל'];
+  ctx.font = `400 ${3 * scale}px 'Heebo', sans-serif`;
+  ctx.textAlign = 'center';
+  for (let i = 0; i < 3; i++) {
+    const x = sigPositions[i];
+    ctx.beginPath();
+    ctx.moveTo(x, sigY);
+    ctx.lineTo(x + sigW, sigY);
+    ctx.stroke();
+    ctx.fillText(sigLabels[i], x + sigW / 2, sigY + 2 * scale);
+  }
+
+  // === Footer (3-column address block like the template) ===
+  const footerY = H - 26 * scale;
+  ctx.strokeStyle = '#d9d4c7';
+  ctx.lineWidth = 0.25 * scale;
+  ctx.beginPath();
+  ctx.moveTo(marginX, footerY - 3 * scale);
+  ctx.lineTo(W - marginX, footerY - 3 * scale);
+  ctx.stroke();
+
+  // Hebrew address (right)
+  ctx.fillStyle = '#4b4b4b';
+  ctx.font = `400 ${2.4 * scale}px 'Heebo', sans-serif`;
+  ctx.textAlign = 'right';
+  let hY = footerY;
+  ['קרית-עתידים בנין 4 #', 'ת.ד. 58007 תל אביב 61580', 'טל: 03-6485255', 'פקס: 03-6474206'].forEach(line => {
+    ctx.fillText(line, W - marginX, hY);
+    hY += 3.2 * scale;
+  });
+
+  // Website (center)
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#4663b5';
+  ctx.font = `400 ${2.6 * scale}px 'Heebo', sans-serif`;
+  ctx.fillText('www.comda.co.il', W / 2, footerY + 4 * scale);
+
+  // English address (left)
+  ctx.fillStyle = '#4b4b4b';
+  ctx.font = `400 ${2.4 * scale}px 'Heebo', sans-serif`;
+  ctx.textAlign = 'left';
+  let eY = footerY;
+  ['Atidim Tech Park, bldg # 4', 'P.O.B 58007 Tel-Aviv, 61580, Israel', 'Tel: 972-3-6485255', 'Fax: +972-3-6474206'].forEach(line => {
+    ctx.fillText(line, marginX, eY);
+    eY += 3.2 * scale;
+  });
+
+  // Page number
+  ctx.fillStyle = '#8a857a';
+  ctx.textAlign = 'center';
+  ctx.font = `400 ${2.4 * scale}px 'Heebo', sans-serif`;
+  ctx.fillText('1', W / 2, H - 7 * scale);
+
+  return canvas;
+}
+
+function truncateText(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let truncated = text;
+  while (truncated.length > 0 && ctx.measureText(truncated + '…').width > maxWidth) {
+    truncated = truncated.slice(0, -1);
+  }
+  return truncated + '…';
+}
+
+// ===== Canvas rendering — Receipt images page =====
+async function renderReceiptsPage(pageReceipts, startIdx, totalCount) {
+  const scale = 3.0;
+  const W = Math.round(210 * scale);
+  const H = Math.round(297 * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const marginX = 18 * scale;
+  const marginTop = 16 * scale;
+
+  // Page header
+  ctx.fillStyle = '#1a1a1a';
+  ctx.font = `700 ${5 * scale}px 'Frank Ruhl Libre', serif`;
+  ctx.textAlign = 'right';
+  ctx.fillText('צילומי קבלות', W - marginX, marginTop);
+
+  ctx.font = `400 ${3 * scale}px 'Heebo', sans-serif`;
+  ctx.fillStyle = '#8a857a';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${employeeName || ''}  ·  ${getMonthHebrew(reportMonth)}`, marginX, marginTop + 1 * scale);
+
+  // Divider
+  ctx.strokeStyle = '#d9d4c7';
+  ctx.lineWidth = 0.3 * scale;
+  ctx.beginPath();
+  ctx.moveTo(marginX, marginTop + 8 * scale);
+  ctx.lineTo(W - marginX, marginTop + 8 * scale);
+  ctx.stroke();
+
+  // Layout: 2 receipts stacked
+  const slotTop = marginTop + 14 * scale;
+  const slotH = (H - slotTop - 14 * scale) / 2;
+  const slotPadding = 5 * scale;
+
+  for (let i = 0; i < pageReceipts.length; i++) {
+    const r = pageReceipts[i];
+    const y0 = slotTop + i * slotH;
+
+    // Slot frame
+    ctx.strokeStyle = '#d9d4c7';
+    ctx.lineWidth = 0.25 * scale;
+    ctx.strokeRect(marginX, y0, W - marginX * 2, slotH - 4 * scale);
+
+    // Info bar
+    const infoH = 10 * scale;
+    ctx.fillStyle = '#fafaf6';
+    ctx.fillRect(marginX, y0, W - marginX * 2, infoH);
+    ctx.strokeRect(marginX, y0, W - marginX * 2, infoH);
+
+    // Receipt number badge
+    ctx.fillStyle = '#c8102e';
+    ctx.beginPath();
+    ctx.arc(W - marginX - 6 * scale, y0 + infoH / 2, 3.5 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 ${3 * scale}px 'Heebo', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(startIdx + i), W - marginX - 6 * scale, y0 + infoH / 2);
+    ctx.textBaseline = 'top';
+
+    // Description + date
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = `600 ${3.4 * scale}px 'Heebo', sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText(truncateText(ctx, r.desc, W - marginX * 2 - 20 * scale),
+      W - marginX - 13 * scale, y0 + 2 * scale);
+
+    ctx.font = `400 ${2.8 * scale}px 'Heebo', sans-serif`;
+    ctx.fillStyle = '#4b4b4b';
+    ctx.fillText(`${formatDate(r.date)}  ·  ₪${formatAmount(r.amount)}`,
+      W - marginX - 13 * scale, y0 + 6 * scale);
+
+    // Receipt image
+    const imgAreaTop = y0 + infoH + slotPadding;
+    const imgAreaH = slotH - infoH - slotPadding * 2 - 4 * scale;
+    const imgAreaW = W - marginX * 2 - slotPadding * 2;
+    const imgAreaLeft = marginX + slotPadding;
+
+    try {
+      const img = await loadImage(r.image);
+      const ratio = Math.min(imgAreaW / img.width, imgAreaH / img.height);
+      const drawW = img.width * ratio;
+      const drawH = img.height * ratio;
+      const drawX = imgAreaLeft + (imgAreaW - drawW) / 2;
+      const drawY = imgAreaTop + (imgAreaH - drawH) / 2;
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    } catch (e) {
+      ctx.fillStyle = '#8a857a';
+      ctx.textAlign = 'center';
+      ctx.fillText('שגיאה בטעינת תמונה', W / 2, imgAreaTop + imgAreaH / 2);
+    }
+  }
+
+  // Footer
+  ctx.fillStyle = '#8a857a';
+  ctx.font = `400 ${2.4 * scale}px 'Heebo', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText(`Comda · קבלות ${startIdx}–${Math.min(startIdx + pageReceipts.length - 1, totalCount)} מתוך ${totalCount}`,
+    W / 2, H - 8 * scale);
+
+  return canvas;
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+// Start
+init();
+
+// ===== Service Worker registration =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then((reg) => console.log('[PWA] Service worker registered:', reg.scope))
+      .catch((err) => console.warn('[PWA] SW registration failed:', err));
+  });
+}
+
+// ===== "Add to Home Screen" hint for Android =====
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner() {
+  if (document.getElementById('installBanner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'installBanner';
+  banner.style.cssText = `
+    position: fixed; bottom: 16px; left: 16px; right: 16px;
+    max-width: 540px; margin: 0 auto;
+    background: var(--ink); color: #fff;
+    padding: 14px 16px; border-radius: 14px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,0.3);
+    z-index: 300;
+    animation: slideUp 0.4s ease;
+    font-size: 14px;
+  `;
+  banner.innerHTML = `
+    <div style="flex:1;">
+      <div style="font-weight:600;">התקן כאפליקציה</div>
+      <div style="font-size:12px;color:#c0bcb1;margin-top:2px;">גישה מהירה ממסך הבית</div>
+    </div>
+    <button id="installNow" style="padding:8px 14px;border:none;background:var(--accent);color:#fff;border-radius:8px;font-family:inherit;font-weight:600;cursor:pointer;font-size:13px;">התקן</button>
+    <button id="installDismiss" style="padding:8px;border:none;background:transparent;color:#c0bcb1;cursor:pointer;font-size:18px;">✕</button>
+  `;
+  document.body.appendChild(banner);
+  document.getElementById('installNow').onclick = async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    banner.remove();
+  };
+  document.getElementById('installDismiss').onclick = () => {
+    banner.remove();
+    localStorage.setItem('install_banner_dismissed', '1');
+  };
+  if (localStorage.getItem('install_banner_dismissed') === '1') banner.remove();
+}
+</script>
+</body>
+</html>
